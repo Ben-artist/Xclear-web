@@ -3,27 +3,74 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 222.2 84% 4.9%;
+  /* 亮色主题（默认） */
+  :root,
+  .light {
+    --background: 0 0% 98%;
+    --foreground: 222.2 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 47% 11%;
+    --primary: 13 80% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 47% 11%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 13 80% 52%;
+    --radius: 0.5rem;
+    --up: 142 52% 42%;
+    --up-muted: 142 35% 38%;
+    --down: 0 55% 45%;
+    --down-muted: 0 40% 38%;
+    /* 做多/开多：青绿；做空/开空：深红褐底+白字+橙红边，对比清晰 */
+    --long: 166 76% 42%;
+    --long-foreground: 0 0% 100%;
+    --short-bg: 0 39% 28%;
+    --short: 8 96% 64%;
+    --short-foreground: 0 0% 100%;
+    --duration-panel: 200ms;
+    --duration-ui: 150ms;
+    --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  /* 深色主题 */
+  .dark {
+    --background: 222.2 60% 7%;
     --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
+    --card: 222.2 40% 10%;
     --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
+    --popover: 222.2 40% 10%;
     --popover-foreground: 210 40% 98%;
-    --primary: 13 77% 60%;
+    --primary: 13 80% 64%;
     --primary-foreground: 210 40% 98%;
-    --secondary: 217.2 32.6% 17.5%;
+    --secondary: 217.2 32.6% 20%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
+    --muted: 217.2 25% 18%;
+    --muted-foreground: 215 16% 72%;
+    --accent: 217.2 30% 22%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 13 77% 60%;
-    --radius: 0.5rem;
+    --up: 142 52% 52%;
+    --up-muted: 142 35% 42%;
+    --down: 0 55% 52%;
+    --down-muted: 0 40% 42%;
+    --long: 166 72% 48%;
+    --long-foreground: 0 0% 100%;
+    --short-bg: 0 42% 30%;
+    --short: 8 92% 66%;
+    --short-foreground: 0 0% 100%;
   }
 }
 
@@ -32,6 +79,6 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
   }
 }

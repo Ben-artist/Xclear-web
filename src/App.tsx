@@ -1,28 +1,37 @@
 import { useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { WagmiProvider } from "wagmi";
 import { PrivyProvider } from "@privy-io/react-auth";
+import { ThemeProvider } from "./contexts/ThemeContext";
+import { wagmiConfig } from "./config/wagmi";
 import Header from "./components/Header";
 import TradingPairs from "./components/TradingPairs";
 import ChartPanel from "./components/ChartPanel";
 import TradingPanel from "./components/TradingPanel";
 import AccountInfo from "./components/AccountInfo";
 
+const queryClient = new QueryClient();
+
 function App() {
   const [selectedSymbol, setSelectedSymbol] = useState("BTC/USDT");
   const [isPairsPanelVisible, setIsPairsPanelVisible] = useState(true);
 
   return (
-    <PrivyProvider
-      appId={import.meta.env.VITE_PRIVY_APP_ID || "cmkt79gdw012ui50c0lwtjti4"}
-      config={{
-        loginMethods: ["wallet", "email", "sms"],
-        appearance: {
-          theme: "dark",
-          accentColor: "#FF6B35",
-        },
-      }}
-    >
-      <div className="min-h-screen bg-background">
-        <Header />
+    <QueryClientProvider client={queryClient}>
+      <WagmiProvider config={wagmiConfig}>
+        <ThemeProvider>
+          <PrivyProvider
+        appId={import.meta.env.VITE_PRIVY_APP_ID || "cmkt79gdw012ui50c0lwtjti4"}
+        config={{
+          loginMethods: ["wallet", "email", "sms"],
+          appearance: {
+            theme: "dark",
+            accentColor: "#FF6B35",
+          },
+        }}
+      >
+        <div className="min-h-screen bg-background">
+          <Header />
         <div className="flex h-[calc(100vh-64px)] relative">
           {/* 左侧交易对列表 */}
           <TradingPairs
@@ -45,8 +54,11 @@ function App() {
             <AccountInfo />
           </div>
         </div>
-      </div>
-    </PrivyProvider>
+        </div>
+          </PrivyProvider>
+        </ThemeProvider>
+      </WagmiProvider>
+    </QueryClientProvider>
   );
 }
 

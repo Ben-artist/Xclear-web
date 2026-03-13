@@ -51,6 +51,16 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        /* 语义色：涨/跌，遵循 design brief，支持透明度 */
+        up: "hsl(var(--up) / <alpha-value>)",
+        "up-muted": "hsl(var(--up-muted))",
+        down: "hsl(var(--down) / <alpha-value>)",
+        "down-muted": "hsl(var(--down-muted))",
+        long: "hsl(var(--long) / <alpha-value>)",
+        "long-foreground": "hsl(var(--long-foreground))",
+        "short-bg": "hsl(var(--short-bg))",
+        short: "hsl(var(--short) / <alpha-value>)",
+        "short-foreground": "hsl(var(--short-foreground))",
         dark: {
           bg: '#0A0E27',
           card: '#141B2D',
@@ -61,6 +71,13 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      transitionDuration: {
+        panel: "var(--duration-panel)",
+        ui: "var(--duration-ui)",
+      },
+      transitionTimingFunction: {
+        out: "var(--ease-out)",
       },
       keyframes: {
         "accordion-down": {

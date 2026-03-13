@@ -3,32 +3,32 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 const AccountInfo = () => {
   return (
-    <Card className="border-t border-border rounded-none">
-      <CardHeader>
-        <CardTitle>账户余额</CardTitle>
+    <Card className="rounded-none border-t border-border bg-transparent shadow-none">
+      <CardHeader className="py-4 px-4 pb-2">
+        <CardTitle className="text-sm font-semibold text-foreground">账户余额</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* 总余额 */}
+      <CardContent className="space-y-4 px-4 pb-4 pt-0">
+        {/* 总余额：主次层级 */}
         <div>
-          <div className="text-3xl font-bold mb-1">$10,000</div>
-          <div className="text-sm text-muted-foreground">≈ ¥72,000</div>
+          <div className="text-2xl font-bold tracking-tight text-foreground">$10,000</div>
+          <div className="text-xs text-muted-foreground mt-0.5">≈ ¥72,000</div>
         </div>
 
-        {/* 操作按钮 */}
+        {/* 操作按钮：主 CTA 用 primary */}
         <div className="flex gap-2">
-          <Button className="flex-1">充值</Button>
-          <Button variant="outline" className="flex-1">提现</Button>
+          <Button className="flex-1 h-9 transition-colors duration-150">充值</Button>
+          <Button variant="outline" className="flex-1 h-9 transition-colors duration-150">提现</Button>
         </div>
 
-        {/* 盈亏信息 */}
-        <div className="space-y-2 pt-4 border-t border-border">
-          <div className="flex justify-between items-center">
-            <span className="text-sm text-muted-foreground">未实现盈亏</span>
-            <span className="text-green-400">+$0.00</span>
+        {/* 盈亏信息：语义色 */}
+        <div className="space-y-2 pt-3 border-t border-border">
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-muted-foreground">未实现盈亏</span>
+            <span className="text-up font-medium">+$0.00</span>
           </div>
-          <div className="flex justify-between items-center">
-            <span className="text-sm text-muted-foreground">已实现盈亏</span>
-            <span className="text-foreground">$0.00</span>
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-muted-foreground">已实现盈亏</span>
+            <span className="text-foreground font-medium">$0.00</span>
           </div>
         </div>
       </CardContent>

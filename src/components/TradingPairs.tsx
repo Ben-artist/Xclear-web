@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { ChevronRight, ChevronLeft } from 'lucide-react'
 
 interface TradingPair {
   symbol: string
@@ -26,60 +26,67 @@ interface TradingPairsProps {
   onVisibilityChange: (visible: boolean) => void
 }
 
+const WIDTH_EXPANDED = 256  // w-64
+const WIDTH_COLLAPSED = 40  // w-10
+
 const TradingPairs = ({ selectedSymbol, onSymbolChange, isVisible, onVisibilityChange }: TradingPairsProps) => {
-  if (!isVisible) {
-    return (
-      <div className="w-8 relative">
-        <button
-          onClick={() => onVisibilityChange(true)}
-          className="absolute left-0 top-0 bottom-0 w-8 bg-card border-r border-border hover:bg-accent transition-colors z-10 flex items-center justify-center"
-        >
-          <span className="text-xs">▶</span>
-        </button>
-      </div>
-    )
-  }
-
   return (
-    <div className="w-64 bg-card border-r border-border flex flex-col">
-      {/* 标题栏 */}
-      <div className="h-12 px-4 flex items-center justify-between border-b border-border">
-        <h2 className="font-semibold">交易对</h2>
+    <div
+      className="shrink-0 flex flex-col bg-card border-r border-border overflow-hidden ease-out"
+      style={{
+        width: isVisible ? WIDTH_EXPANDED : WIDTH_COLLAPSED,
+        transition: 'width 200ms',
+      }}
+    >
+      {!isVisible ? (
         <button
-          onClick={() => onVisibilityChange(false)}
-          className="p-1 hover:bg-accent rounded transition-colors"
+          type="button"
+          onClick={() => onVisibilityChange(true)}
+          className="w-10 h-full min-h-0 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors duration-150"
+          aria-label="展开交易对列表"
         >
-          <X size={16} />
+          <ChevronRight size={18} />
         </button>
-      </div>
+      ) : (
+        <>
+          {/* 标题栏：留白与对齐 */}
+          <div className="h-12 px-4 flex items-center justify-between border-b border-border shrink-0">
+            <h2 className="text-sm font-semibold text-foreground">交易对</h2>
+            <button
+              type="button"
+              onClick={() => onVisibilityChange(false)}
+              className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors duration-150 shrink-0"
+              aria-label="收起交易对列表"
+            >
+              <ChevronLeft size={18} />
+            </button>
+          </div>
 
-      {/* 交易对列表 */}
-      <div className="flex-1 overflow-y-auto">
-        {tradingPairs.map((pair) => (
-          <div
-            key={pair.symbol}
-            onClick={() => onSymbolChange(pair.symbol)}
-            className={`px-4 py-3 cursor-pointer border-b border-border transition-colors ${
-              selectedSymbol === pair.symbol
-                ? 'bg-primary/20 border-l-2 border-l-primary'
-                : 'hover:bg-accent'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1">
-              <span className="font-medium">{pair.symbol}</span>
-              <span
-                className={`text-sm ${
-                  pair.change >= 0 ? 'text-green-400' : 'text-red-400'
+          {/* 交易对列表：语义色、选中态、间距统一 */}
+          <div className="flex-1 overflow-y-auto min-h-0 min-w-0">
+            {tradingPairs.map((pair) => (
+              <button
+                type="button"
+                key={pair.symbol}
+                onClick={() => onSymbolChange(pair.symbol)}
+                className={`w-full text-left px-4 py-3 border-b border-border transition-colors duration-150 ease-out min-w-0 ${
+                  selectedSymbol === pair.symbol
+                    ? 'bg-primary/15 border-l-2 border-l-primary text-foreground'
+                    : 'hover:bg-accent/50 text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {pair.change >= 0 ? '+' : ''}
-                {pair.changePercent}%
-              </span>
-            </div>
-            <div className="text-sm text-muted-foreground">{pair.price.toFixed(2)}</div>
+                <div className="flex items-center justify-between gap-2 mb-0.5">
+                  <span className="font-medium text-sm truncate">{pair.symbol}</span>
+                  <span className={`text-xs font-medium shrink-0 ${pair.change >= 0 ? 'text-up' : 'text-down'}`}>
+                    {pair.change >= 0 ? '+' : ''}{pair.changePercent}%
+                  </span>
+                </div>
+                <div className="text-xs text-muted-foreground">{pair.price.toFixed(2)}</div>
+              </button>
+            ))}
           </div>
-        ))}
-      </div>
+        </>
+      )}
     </div>
   )
 }
