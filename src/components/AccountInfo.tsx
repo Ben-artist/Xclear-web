@@ -1,7 +1,10 @@
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useAccountModalStore } from '@/stores/accountModalStore'
 
 const AccountInfo = () => {
+  const openAccountModal = useAccountModalStore((s) => s.openAccountModal)
+
   return (
     <Card className="rounded-none border-t border-border bg-transparent shadow-none">
       <CardHeader className="py-4 px-4 pb-2">
@@ -14,10 +17,14 @@ const AccountInfo = () => {
           <div className="text-xs text-muted-foreground mt-0.5">≈ ¥72,000</div>
         </div>
 
-        {/* 操作按钮：主 CTA 用 primary */}
+        {/* 操作按钮：主 CTA 用 primary，点击打开账户弹窗 */}
         <div className="flex gap-2">
-          <Button className="flex-1 h-9 transition-colors duration-150">充值</Button>
-          <Button variant="outline" className="flex-1 h-9 transition-colors duration-150">提现</Button>
+          <Button className="flex-1 h-9 transition-colors duration-150" onClick={() => openAccountModal('deposit')}>
+            充值
+          </Button>
+          <Button variant="outline" className="flex-1 h-9 transition-colors duration-150" onClick={() => openAccountModal('withdraw')}>
+            提现
+          </Button>
         </div>
 
         {/* 盈亏信息：语义色 */}

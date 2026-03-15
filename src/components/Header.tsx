@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { useConnection } from 'wagmi'
 import { usePrivy } from '@privy-io/react-auth'
-import { useReadContract } from 'wagmi'
 import { Wallet, Settings, Copy, ExternalLink, Power, Globe } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
+import { copyAddress, formatAddress, viewInBrowser } from '@/lib/utils'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,86 +13,25 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { erc20BalanceOfAbi } from '@/abis/erc20'
-import { DISPLAY_TOKEN } from '@/constants/token'
+import { DISPLAY_TOKEN, LANG_OPTIONS } from '@/constants/token'
 import { useTheme } from '@/contexts/ThemeContext'
-import { sepolia } from 'wagmi/chains'
-import { AccountModal, type AccountTab } from '@/components/AccountModal'
-
-/** 多语言选项（仅 UI，后续可接 i18n） */
-const LANG_OPTIONS = [
-  { value: 'zh', label: '简体中文' },
-  { value: 'en', label: 'English' },
-] as const
+import { useAccountModalStore } from '@/stores/accountModalStore'
+import { useXGLBalance } from '@/hooks/useXGLBalance'
 
 const Header = () => {
   const { ready, authenticated, login, logout, user } = usePrivy()
   const { theme, setTheme } = useTheme()
+  const openAccountModal = useAccountModalStore((s) => s.openAccountModal)
+  const { balanceLabel, refetchBalance } = useXGLBalance()
   const [locale, setLocale] = useState<string>(LANG_OPTIONS[0].value)
-  const [accountModalOpen, setAccountModalOpen] = useState(false)
-  const [accountModalTab, setAccountModalTab] = useState<AccountTab>('deposit')
+  const [copied, setCopied] = useState(false)
+  const connection = useConnection()
+  const privyAddress =
+    user?.wallet?.address ??
+    (user?.linkedAccounts?.find((a: { type?: string }) => a.type === 'wallet') as { address?: string } | undefined)?.address ??
+    ''
+  const walletAddress = connection.address ?? privyAddress
 
-  // 获取钱包地址 - Privy 可能使用不同的路径
-  // 尝试多种方式获取地址
-  const getWalletAddress = () => {
-    if (!user) return ''
-
-    // 方式1: 直接从 wallet 对象获取
-    if (user.wallet?.address) return user.wallet.address
-
-    // 方式2: 从 linkedAccounts 获取钱包账户
-    const walletAccount = user.linkedAccounts?.find(
-      (account: any) => account.type === 'wallet'
-    ) as any
-    if (walletAccount?.address) return walletAccount.address
-
-    return ''
-  }
-
-  const walletAddress = getWalletAddress()
-
-  // 用 wagmi 读 Sepolia 上 ERC20 余额（仅当已连接钱包时请求）
-  const { data: balanceOfResult } = useReadContract({
-    address: DISPLAY_TOKEN.contractAddress as `0x${string}`,
-    abi: erc20BalanceOfAbi,
-    functionName: 'balanceOf',
-    args: walletAddress ? [walletAddress as `0x${string}`] : undefined,
-    chainId: sepolia.id,
-    query: { enabled: !!walletAddress },
-  })
-
-  // 代币 decimals 为 0，raw 即数量；格式化为千分位
-  const tokenBalance =
-    balanceOfResult !== undefined
-      ? (Number(balanceOfResult) / 10 ** DISPLAY_TOKEN.decimals).toLocaleString('en-US', {
-          maximumFractionDigits: DISPLAY_TOKEN.decimals,
-        })
-      : null
-
-  // 格式化地址显示（前6位...后4位，类似 0x1234...5678）
-  const formatAddress = (address: string) => {
-    if (!address) return ''
-    if (address.length <= 10) return address
-    // 如果是 0x 开头，保留 0x
-    if (address.startsWith('0x')) {
-      return `${address.slice(0, 6)}...${address.slice(-4)}`
-    }
-    return `${address.slice(0, 6)}...${address.slice(-4)}`
-  }
-
-  // 复制钱包地址到剪贴板
-  const copyAddress = async () => {
-    if (walletAddress) {
-      await navigator.clipboard.writeText(walletAddress)
-    }
-  }
-
-  // 在浏览器中查看（使用 Etherscan 等区块浏览器）
-  const viewInBrowser = () => {
-    if (walletAddress) {
-      window.open(`https://etherscan.io/address/${walletAddress}`, '_blank')
-    }
-  }
 
   return (
     <header className="h-16 bg-card border-b border-border flex items-center justify-between px-6 shrink-0">
@@ -103,7 +43,7 @@ const Header = () => {
         </div>
 
         <nav className="flex items-center gap-1">
-          {['交易', 'LP池', '推荐', '统计', '排行榜'].map((label) => (
+          {['交易', 'LP池', '推荐', '统计'].map((label) => (
             <a
               key={label}
               href="#"
@@ -112,17 +52,17 @@ const Header = () => {
               {label}
             </a>
           ))}
-          <div className="flex items-center gap-1 px-3 py-2 text-sm text-muted-foreground hover:text-foreground rounded-md transition-colors duration-150 cursor-pointer">
-            <a href="#">生态系统</a>
-            <span className="text-[10px] opacity-70">▼</span>
-          </div>
         </nav>
       </div>
 
       {/* 右侧操作区：间距一致 */}
       <div className="flex items-center gap-3">
         {authenticated && walletAddress ? (
-          <DropdownMenu>
+          <DropdownMenu
+            onOpenChange={(open) => {
+              if (open) refetchBalance()
+            }}
+          >
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="flex items-center gap-2 h-9 font-mono  hover:text-foreground transition-colors duration-150">
                 <Wallet size={16} className="shrink-0" />
@@ -130,6 +70,7 @@ const Header = () => {
                 <span className="text-[10px] opacity-70">▼</span>
               </Button>
             </DropdownMenuTrigger>
+
             <DropdownMenuContent align="end" className="w-80">
               <DropdownMenuLabel className="flex items-center justify-between p-3">
                 <div className="flex items-center gap-2">
@@ -142,33 +83,30 @@ const Header = () => {
                   variant="ghost"
                   size="icon"
                   className="h-6 w-6"
-                  onClick={(e) => {
+                  onClick={async (e) => {
                     e.stopPropagation()
-                    copyAddress()
+                    const copied = await copyAddress(walletAddress)
+                    setCopied(copied)
                   }}
                 >
-                  <Copy size={14} />
+                  <Copy size={14} className={copied ? 'text-green-500' : 'text-muted-foreground'} />
                 </Button>
               </DropdownMenuLabel>
 
               <DropdownMenuSeparator />
 
-              {/* 您的余额：展示 DISPLAY_TOKEN 合约对应余额，需接入链上 balanceOf 才显示真实值 */}
-              <div className="px-3 py-2">
-                <div className="text-xs text-muted-foreground mb-2">您的余额</div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0 text-xs font-semibold text-muted-foreground">
-                      {DISPLAY_TOKEN.symbol.slice(0, 2)}
-                    </div>
-                    <div>
-                      <div className="font-semibold text-foreground">{DISPLAY_TOKEN.symbol}</div>
-                      <div className="text-xs text-muted-foreground">{DISPLAY_TOKEN.name}</div>
-                    </div>
+              <div className="flex items-center justify-between gap-2 px-3 py-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0 text-xs font-semibold text-muted-foreground">
+                    {DISPLAY_TOKEN.symbol.slice(0, 2)}
                   </div>
-                  <div className="text-sm font-medium text-foreground tabular-nums truncate">
-                    {tokenBalance ?? '--'}
+                  <div>
+                    <div className="font-semibold text-foreground">{DISPLAY_TOKEN.symbol}</div>
+                    <div className="text-xs text-muted-foreground">{DISPLAY_TOKEN.name}</div>
                   </div>
+                </div>
+                <div className="text-sm font-medium text-foreground tabular-nums truncate">
+                  {balanceLabel}
                 </div>
               </div>
 
@@ -179,10 +117,7 @@ const Header = () => {
                   variant="outline"
                   size="sm"
                   className="flex-1 text-primary border-primary/50 hover:bg-primary/10"
-                  onClick={() => {
-                    setAccountModalTab('deposit')
-                    setAccountModalOpen(true)
-                  }}
+                  onClick={() => openAccountModal('deposit')}
                 >
                   充值
                 </Button>
@@ -190,10 +125,7 @@ const Header = () => {
                   variant="outline"
                   size="sm"
                   className="flex-1 text-primary border-primary/50 hover:bg-primary/10"
-                  onClick={() => {
-                    setAccountModalTab('withdraw')
-                    setAccountModalOpen(true)
-                  }}
+                  onClick={() => openAccountModal('withdraw')}
                 >
                   提现
                 </Button>
@@ -201,7 +133,7 @@ const Header = () => {
 
               <DropdownMenuSeparator />
 
-              <DropdownMenuItem onClick={viewInBrowser} className="cursor-pointer">
+              <DropdownMenuItem onClick={() => viewInBrowser(walletAddress)} className="cursor-pointer">
                 <ExternalLink size={16} className="mr-2" />
                 在浏览器中查看
               </DropdownMenuItem>
@@ -301,13 +233,6 @@ const Header = () => {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-
-      <AccountModal
-        open={accountModalOpen}
-        onOpenChange={setAccountModalOpen}
-        initialTab={accountModalTab}
-        tokenBalance={tokenBalance}
-      />
     </header>
   )
 }

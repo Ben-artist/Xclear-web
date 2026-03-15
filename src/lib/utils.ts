@@ -17,3 +17,27 @@ export function generateTradingViewWsId(): string {
   }
   return id
 }
+
+// 格式化地址显示（前6位...后4位，类似 0x1234...5678）
+export const formatAddress = (address: string) => {
+  if (!address) return ''
+  if (address.length <= 10) return address
+  // 如果是 0x 开头，保留 0x
+  if (address.startsWith('0x')) {
+    return `${address.slice(0, 6)}...${address.slice(-4)}`
+  }
+  return `${address.slice(0, 6)}...${address.slice(-4)}`
+}
+
+export const copyAddress = async (text: string) => {
+  if (!text) return false
+  await navigator.clipboard.writeText(text)
+  return true
+}
+
+// 在浏览器中查看（使用 Etherscan 等区块浏览器）
+export const viewInBrowser = (walletAddress: string) => {
+  if (!walletAddress) return false
+  window.open(`https://sepolia.etherscan.io/address/${walletAddress}`, '_blank')
+  return true
+}

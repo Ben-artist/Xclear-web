@@ -14,3 +14,9 @@ export const DISPLAY_TOKEN = {
   /** 网络名称（可后续从链上拉取） */
   network: 'Sepolia',
 } as const
+
+/** 多语言选项（仅 UI，后续可接 i18n） */
+export const LANG_OPTIONS = [
+  { value: 'zh', label: '简体中文' },
+  { value: 'en', label: 'English' },
+] as const
